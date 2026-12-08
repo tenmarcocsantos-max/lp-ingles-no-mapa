@@ -42,6 +42,9 @@ fbq('track', 'PageView');
   .vsl .play{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(10,25,50,.35);color:#fff;text-align:center;padding:16px}
   .vsl .btn-play{width:78px;height:78px;border-radius:50%;background:var(--laranja);display:flex;align-items:center;justify-content:center;font-size:2rem;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.4)}
   .vsl video{width:100%;height:100%;display:none}
+  .vsl-box{border-radius:16px;overflow:hidden;position:relative;box-shadow:0 18px 44px rgba(0,0,0,.35);background:#0B1B36}
+  .vsl-box video{width:100%;display:block;background:#000;aspect-ratio:16/9}
+  .vsl-tag{position:absolute;top:12px;left:12px;background:rgba(0,0,0,.65);color:#fff;font-size:.8rem;padding:4px 12px;border-radius:20px;z-index:2}
   /* CTA */
   .cta{display:inline-block;background:var(--laranja);color:#fff;font-weight:800;font-size:1.15rem;padding:17px 38px;border-radius:12px;text-decoration:none;box-shadow:0 10px 26px rgba(230,126,34,.4);transition:transform .15s}
   .cta:hover{transform:translateY(-2px)}
@@ -110,15 +113,11 @@ fbq('track', 'PageView');
       <p class="cta-note">Pagamento único de R$ 37,90 • Pix ou cartão • Sem mensalidade</p>
     </div>
     <div>
-      <!-- VSL: substituir o poster pelo vídeo quando estiver pronto -->
-      <div class="vsl" id="vslBox">
-        <img src="capa-produto.png" alt="Pessoa estudando inglês com mapas mentais impressos colados na parede">
-        <div class="play" id="vslPlay">
-          <div class="btn-play">▶</div>
-          <strong>Assista: como aprender inglês com mapas na parede</strong>
-          <small>(vídeo de apresentação — em breve)</small>
-        </div>
-        <video id="vslVideo" controls preload="none" poster="capa-produto.png"></video>
+      <div class="vsl-box">
+        <span class="vsl-tag">ASSISTA: como aprender inglês com mapas na parede</span>
+        <video controls autoplay muted preload="auto" poster="thumb-vsl-ingles-no-mapa.png" playsinline>
+          <source src="ingles-no-mapa-vsl-web.mp4" type="video/mp4">
+        </video>
       </div>
       <p style="text-align:center;color:#C9D9EC;font-size:.9rem;margin-top:12px">👩‍🎓 Estudantes aprendem mais rápido quando o conteúdo fica visível todos os dias — é o método por trás do Inglês no Mapa.</p>
     </div>
@@ -288,9 +287,24 @@ fbq('track', 'PageView');
       fbq('track','InitiateCheckout',{value:37.90, currency:'BRL'});
     });
   });
-  // VSL (placeholder): clique no play registra VSLPlay
-  var play=document.getElementById('vslPlay');
-  if(play){ play.addEventListener('click', function(){ fbq('trackCustom','VSLPlay',{}); play.style.display='none'; }); }
+})();
+</script>
+<script>
+// ===== VSL: autoplay mudo + botão fixo de som (padrão da operação) =====
+(function(){
+  var v = document.querySelector('video');
+  if(!v) return;
+  v.muted = true;
+  var played=false;
+  v.addEventListener('play', function(){ if(!played){ played=true; if(window.fbq) fbq('trackCustom','VSLPlay',{}); } });
+  var p = v.play(); if(p && p.catch) p.catch(function(){});
+  var b = document.createElement('button');
+  b.textContent = '🔊 Toque para ativar o som';
+  b.setAttribute('style','position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:9999;background:#111;color:#fff;border:2px solid #fff;border-radius:999px;padding:12px 20px;font:600 15px system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.35);cursor:pointer');
+  b.addEventListener('click', function(){ v.muted = false; v.volume = 1; try{ v.currentTime = 0; }catch(e){} v.play(); b.remove(); });
+  v.addEventListener('volumechange', function(){ if(!v.muted) b.remove(); });
+  document.body.appendChild(b);
+  setTimeout(function(){ if(document.body.contains(b) && (v.paused || !v.muted)) b.remove(); }, 20000);
 })();
 </script>
 </body>
