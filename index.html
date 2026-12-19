@@ -14,6 +14,7 @@ t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
 document,'script','https://connect.facebook.net/en_US/fbevents.js');
 fbq('init', '2202247643705698');
 fbq('track', 'PageView');
+if(window.fbq) fbq('track','ViewContent',{content_name:'Inglês no Mapa', content_category:'LP VSL', value:37.90, currency:'BRL'});
 </script>
 <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=2202247643705698&ev=PageView&noscript=1"/></noscript>
 <style>
@@ -223,6 +224,8 @@ const REVEAL_AT = 0.80;
   var maxWatched = 0;       // maior ponto já assistido (anti-skip)
   var liberado = false;
   var marcos = {25:false, 50:false, 75:false};
+  var playDisparado = false;   // VSLPlay: só no primeiro play da página
+  var progresso50 = false;     // VSLProgress50: só uma vez, ao cruzar 50%
 
   function revelar(motivo){
     if(liberado) return;
@@ -234,7 +237,7 @@ const REVEAL_AT = 0.80;
     if(window.fbq) fbq('trackCustom','VSLReveal',{at: REVEAL_AT, reason: motivo || 'watched'});
   }
 
-  if(!v){ revelar('no-video'); return; }
+  if(!v){ revelar('error'); return; }
 
   // (a) Sem pular pra frente: qualquer seek além do ponto assistido volta.
   v.addEventListener('seeking', function(){
@@ -251,26 +254,33 @@ const REVEAL_AT = 0.80;
       [25,50,75].forEach(function(m){
         if(pct >= m/100 && !marcos[m]){ marcos[m] = true; if(window.fbq) fbq('trackCustom','VSLProgress',{percent:m}); }
       });
+      if(pct >= 0.50 && !progresso50){ progresso50 = true; if(window.fbq) fbq('trackCustom','VSLProgress50',{}); }
       // (b)+(c) Libera a oferta aos REVEAL_AT do vídeo.
       if(pct >= REVEAL_AT) revelar('watched');
     }
   });
-  v.addEventListener('play', function(){ if(window.fbq) fbq('trackCustom','VSLPlay',{}); });
-  v.addEventListener('ended', function(){ revelar('ended'); });
+  v.addEventListener('play', function(){
+    if(playDisparado) return;
+    playDisparado = true;
+    if(window.fbq) fbq('trackCustom','VSLPlay',{});
+  });
+  v.addEventListener('ended', function(){ revelar('watched'); });
   // (e) Segurança: erro de carregamento do vídeo NUNCA trava o comprador.
-  v.addEventListener('error', function(){ revelar('video-error'); }, true);
+  v.addEventListener('error', function(){ revelar('error'); }, true);
   var src = v.querySelector('source');
-  if(src) src.addEventListener('error', function(){ revelar('source-error'); });
+  if(src) src.addEventListener('error', function(){ revelar('error'); });
   setTimeout(function(){
-    if(v.readyState === 0 && v.networkState === 3) revelar('network-error');
+    if(v.readyState === 0 && v.networkState === 3) revelar('error');
   }, 8000);
 
-  // Pixel: clique no checkout (após liberado)
+  // Pixel: clique nos botões de checkout da oferta liberada.
+  // ATENÇÃO: o evento oficial de início de checkout é disparado pela
+  // própria Kiwify ao abrir o checkout — ele NÃO é disparado aqui na LP.
   document.querySelectorAll('.js-checkout').forEach(function(btn){
     btn.addEventListener('click', function(){
       if(window.fbq){
+        fbq('trackCustom','VSLOfferClick',{position: btn.textContent.trim().slice(0,40)});
         fbq('trackCustom','CTAClick',{position: btn.textContent.trim().slice(0,40)});
-        fbq('track','InitiateCheckout',{value:37.90, currency:'BRL'});
       }
     });
   });
