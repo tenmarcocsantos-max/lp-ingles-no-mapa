@@ -39,6 +39,46 @@ if(window.fbq) fbq('track','ViewContent',{content_name:'Inglês no Mapa', conten
   .progresso{height:8px;background:rgba(255,255,255,.18);border-radius:99px;max-width:780px;margin:14px auto 0;overflow:hidden}
   .progresso-bar{height:100%;width:0%;background:var(--laranja);border-radius:99px;transition:width .3s linear}
   .progresso-txt{color:#C9D9EC;font-size:.85rem;margin-top:8px}
+  /* APRESENTADOR */
+  .apresentador{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 auto 18px;flex-wrap:wrap}
+  .apresentador img{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--amarelo);box-shadow:0 4px 14px rgba(0,0,0,.35)}
+  .apresentador .quem{text-align:left;line-height:1.3}
+  .apresentador .quem strong{display:block;color:#fff;font-size:1rem}
+  .apresentador .quem span{color:#C9D9EC;font-size:.85rem}
+  .selo-tempo{background:var(--laranja);color:#fff;font-weight:700;font-size:.8rem;padding:4px 12px;border-radius:20px}
+  /* CONTROLES PRÓPRIOS DO PLAYER (sem seek) */
+  .btn-play-central{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:transparent;border:none;cursor:pointer;z-index:4;width:100%;pointer-events:none}
+  .btn-play-central .circulo{width:84px;height:84px;border-radius:50%;background:var(--laranja);color:#fff;font-size:2rem;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 30px rgba(0,0,0,.45);transition:transform .15s;pointer-events:auto}
+  .btn-play-central:hover .circulo{transform:scale(1.06)}
+  .btn-play-central.oculto{display:none}
+  .controles{display:flex;align-items:center;gap:10px;background:#0D1B31;padding:10px 14px}
+  .controles button{background:rgba(255,255,255,.12);color:#fff;border:none;border-radius:8px;width:40px;height:36px;font-size:1rem;cursor:pointer;flex:none}
+  .controles button:hover{background:rgba(255,255,255,.25)}
+  .controles .tempo{color:#C9D9EC;font-size:.82rem;min-width:86px;text-align:center;flex:none}
+  .barra-visual{flex:1;height:8px;background:rgba(255,255,255,.18);border-radius:99px;overflow:hidden;pointer-events:none}
+  .barra-visual div{height:100%;width:0%;background:var(--laranja);border-radius:99px}
+  /* PILHA VISUAL DA OFERTA */
+  .pilha{margin:20px 0 6px}
+  .pilha-item{display:flex;gap:14px;align-items:center;padding:12px 0;border-bottom:1px dashed #E1EAF3}
+  .pilha-item img{width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid #E1EAF3;flex:none}
+  .pilha-item .txt{flex:1;text-align:left}
+  .pilha-item .txt strong{color:var(--azul);display:block;font-size:.98rem}
+  .pilha-item .txt small{color:var(--cinza)}
+  .pilha-item .val{text-align:right;flex:none}
+  .pilha-item .val s{color:#C0392B;font-size:.92rem}
+  .pilha-item .val .incl{color:var(--verde);font-weight:700;font-size:.85rem;display:block}
+  .pilha-total{display:flex;justify-content:space-between;align-items:center;padding:14px 4px 2px;font-size:1rem;color:var(--azul);font-weight:700}
+  .pilha-total s{color:#C0392B}
+  /* COMO VOCÊ RECEBE — 3 PASSOS */
+  .recebe{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0 22px}
+  .recebe .passo{background:var(--fundo);border-radius:12px;padding:16px 14px;text-align:center}
+  .recebe .num{width:34px;height:34px;border-radius:50%;background:var(--azul2);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 8px}
+  .recebe .passo strong{color:var(--azul);display:block;font-size:.95rem;margin-bottom:4px}
+  .recebe .passo p{color:var(--cinza);font-size:.86rem}
+  /* SELO DE GARANTIA NO CTA FINAL */
+  .selo-garantia-final{display:inline-flex;align-items:center;gap:10px;background:#EAF5EE;border:2px solid var(--verde);color:#1E7A46;border-radius:14px;padding:14px 20px;font-size:.95rem;max-width:560px;margin:16px auto 0;text-align:left}
+  .selo-garantia-final .escudo{font-size:1.7rem}
+  @media(max-width:700px){.recebe{grid-template-columns:1fr}}
   /* CTA */
   .cta{display:inline-block;background:var(--laranja);color:#fff;font-weight:800;font-size:1.12rem;padding:17px 34px;border-radius:12px;text-decoration:none;box-shadow:0 10px 26px rgba(230,126,34,.4);transition:transform .15s}
   .cta:hover{transform:translateY(-2px)}
@@ -90,31 +130,56 @@ if(window.fbq) fbq('track','ViewContent',{content_name:'Inglês no Mapa', conten
     <div class="garantia-topo">
       🛡️ <strong>Garantia de 7 dias:</strong> Você tem 7 dias para pedir seu dinheiro de volta, sem perguntas, reembolso integral.
     </div>
-    <div class="player-box">
+    <div class="apresentador">
+      <img src="assets/frame-lucas-falando.jpg" alt="Teacher Lucas Prado">
+      <div class="quem"><strong>Apresentação com o Teacher Lucas Prado</strong><span>Seu professor — método visual, direto ao ponto</span></div>
+      <span class="selo-tempo">⏱ 5 min</span>
+    </div>
+    <div class="player-box" id="player-box">
       <span class="player-tag">▶ APRESENTAÇÃO — INGLÊS NO MAPA</span>
-      <video id="vsl" controls preload="metadata" playsinline poster="thumb-vsl.png">
+      <video id="vsl" preload="metadata" playsinline poster="thumb-vsl.png">
         <source src="vsl-mapa.mp4" type="video/mp4">
       </video>
+      <button class="btn-play-central" id="btn-central" aria-label="Assistir à apresentação"><span class="circulo">▶</span></button>
+      <div class="controles">
+        <button id="btn-play" aria-label="Reproduzir ou pausar">▶</button>
+        <span class="tempo" id="tempo">0:00 / 0:00</span>
+        <div class="barra-visual"><div id="barra2"></div></div>
+        <button id="btn-mudo" aria-label="Ativar ou desativar o som">🔊</button>
+        <button id="btn-full" aria-label="Tela cheia">⛶</button>
+      </div>
     </div>
     <div class="progresso"><div class="progresso-bar" id="barra"></div></div>
     <p class="progresso-txt" id="barra-txt">Assista à apresentação — a oferta completa é liberada ao final do vídeo.</p>
   </div>
 </header>
 
-<!-- ============ OFERTA (OCULTA ATÉ 90% DA VSL) ============ -->
+<!-- ============ OFERTA (OCULTA ATÉ 80% DA VSL) ============ -->
 <section class="oferta" id="oferta" data-section="oferta">
   <div class="wrap">
     <h2>Tudo isso por menos de R$ 0,37 por mapa</h2>
     <p class="sub">Um único mapa de gramática bem feito já economiza horas de vídeo e apostila. Aqui são 103.</p>
     <div class="oferta-box">
       <h3 style="text-align:center;color:var(--azul)">Inglês no Mapa — Mapas Mentais para Imprimir e Aprender</h3>
+      <div class="pilha">
+        <div class="pilha-item">
+          <img src="assets/mapa-past-simple-007.png" alt="Exemplo de mapa mental de inglês">
+          <div class="txt"><strong>103 mapas mentais em PDF</strong><small>Gramática, vocabulário, phrasal verbs, falsos amigos e conversação. Inclui o Mapa de Níveis (os 103 organizados do A1 ao B2), o guia de uso com o método imprime → cola → testa em 2 minutos e o índice completo para achar qualquer tema em segundos.</small></div>
+          <div class="val"><s>R$ 67,00</s><span class="incl">incluído</span></div>
+        </div>
+        <div class="pilha-item">
+          <img src="assets/cronograma-capa-01.png" alt="Cronograma de estudos do Inglês no Mapa">
+          <div class="txt"><strong>Cronograma de Estudos</strong><small>36 encontros em 6 semanas, 20 minutos por dia, com checklist — você sabe exatamente quais mapas estudar em cada dia.</small></div>
+          <div class="val"><s>R$ 20,00</s><span class="incl">incluído</span></div>
+        </div>
+        <div class="pilha-item">
+          <img src="assets/flashcards-capa-01.png" alt="Flashcards de vocabulário">
+          <div class="txt"><strong>Flashcards de Vocabulário — BÔNUS</strong><small>96 cartões frente e verso para revisar o vocabulário onde você estiver.</small></div>
+          <div class="val"><s>R$ 10,00</s><span class="incl">BÔNUS GRÁTIS</span></div>
+        </div>
+        <div class="pilha-total"><span>Valor total do pacote</span><span><s>R$ 97,00</s></span></div>
+      </div>
       <ul>
-        <li><strong>103 mapas mentais em PDF</strong> — gramática, vocabulário, phrasal verbs, falsos amigos e conversação</li>
-        <li><strong>Mapa de Níveis</strong> — os 103 mapas organizados do A1 ao B2, para estudar na ordem certa</li>
-        <li><strong>Cronograma de Estudos</strong> — 36 encontros em 6 semanas, 20 minutos por dia, com checklist</li>
-        <li><strong>Bônus incluído</strong> — Flashcards de Vocabulário (96 cartões frente e verso)</li>
-        <li>Guia de uso com o método imprime → cola → testa em 2 minutos</li>
-        <li>Índice completo para achar qualquer tema em segundos</li>
         <li>Acesso imediato e para sempre — baixe quantas vezes quiser</li>
         <li>Imprima em casa ou na gráfica, em A4</li>
       </ul>
@@ -129,6 +194,12 @@ if(window.fbq) fbq('track','ViewContent',{content_name:'Inglês no Mapa', conten
       </div>
       <div class="garantia-box">
         🛡️ <strong>Garantia incondicional:</strong> Você tem 7 dias para pedir seu dinheiro de volta, sem perguntas, reembolso integral.
+      </div>
+      <h3 style="text-align:center;color:var(--azul)">Como você recebe</h3>
+      <div class="recebe">
+        <div class="passo"><div class="num">1</div><strong>Pagamento confirmado</strong><p>Pix ou cartão de crédito, no checkout seguro da Kiwify.</p></div>
+        <div class="passo"><div class="num">2</div><strong>E-mail da Kiwify</strong><p>Logo após a confirmação, o acesso chega no seu e-mail.</p></div>
+        <div class="passo"><div class="num">3</div><strong>Área de membros</strong><p>Mapas, cronograma e flashcards liberados para baixar e imprimir.</p></div>
       </div>
       <div class="cta-wrap">
         <a class="cta js-checkout" href="https://pay.kiwify.com.br/LRTvtz1">QUERO COLAR O INGLÊS NA PAREDE →</a>
@@ -198,7 +269,7 @@ if(window.fbq) fbq('track','ViewContent',{content_name:'Inglês no Mapa', conten
     <p class="sub">103 mapas, um método simples e uma semana de garantia para testar sem risco.</p>
     <div class="cta-wrap">
       <a class="cta js-checkout" href="https://pay.kiwify.com.br/LRTvtz1">SIM, QUERO O INGLÊS NO MAPA POR R$ 37,90 →</a>
-      <p class="cta-note" style="max-width:560px;margin:14px auto 0">🛡️ <strong>Garantia:</strong> Você tem 7 dias para pedir seu dinheiro de volta, sem perguntas, reembolso integral. Pagamento único, sem mensalidade.</p>
+      <div><span class="selo-garantia-final"><span class="escudo">🛡️</span><span><strong>Garantia de 7 dias:</strong> Você tem 7 dias para pedir seu dinheiro de volta, sem perguntas, reembolso integral. Pagamento único, sem mensalidade.</span></span></div>
     </div>
   </div>
 </section>
@@ -239,18 +310,30 @@ const REVEAL_AT = 0.80;
 
   if(!v){ revelar('error'); return; }
 
-  // (a) Sem pular pra frente: qualquer seek além do ponto assistido volta.
+  // (a) TRAVA TOTAL DE SEEK — sem avançar E sem voltar: qualquer salto
+  // maior que 1,5s em relação à posição de reprodução contínua é revertido
+  // na hora (vale para teclado, API, gestos e qualquer resto de controle).
+  var posEsperada = 0;      // última posição de reprodução contínua
+  var revertendo = false;   // evita loop ao reverter o salto
   v.addEventListener('seeking', function(){
-    if(!liberado && v.currentTime > maxWatched + 0.35){
-      try{ v.currentTime = maxWatched; }catch(e){}
+    if(revertendo) return;
+    if(Math.abs(v.currentTime - posEsperada) > 1.5){
+      revertendo = true;
+      try{ v.currentTime = posEsperada; }catch(e){}
+      setTimeout(function(){ revertendo = false; }, 60);
     }
   });
   // Mantém o registro do ponto mais avançado efetivamente assistido.
   v.addEventListener('timeupdate', function(){
-    if(!v.seeking && v.currentTime > maxWatched) maxWatched = v.currentTime;
+    if(!v.seeking){
+      posEsperada = v.currentTime;
+      if(v.currentTime > maxWatched) maxWatched = v.currentTime;
+    }
     if(v.duration && isFinite(v.duration)){
       var pct = v.currentTime / v.duration;
       barra.style.width = Math.min(100, Math.round(pct * 100)) + '%';
+      if(barra2) barra2.style.width = Math.min(100, pct * 100) + '%';
+      if(tempoEl) tempoEl.textContent = fmtTempo(v.currentTime) + ' / ' + fmtTempo(v.duration);
       [25,50,75].forEach(function(m){
         if(pct >= m/100 && !marcos[m]){ marcos[m] = true; if(window.fbq) fbq('trackCustom','VSLProgress',{percent:m}); }
       });
@@ -272,6 +355,65 @@ const REVEAL_AT = 0.80;
   setTimeout(function(){
     if(v.readyState === 0 && v.networkState === 3) revelar('error');
   }, 8000);
+
+  // (f) CONTROLES PRÓPRIOS — sem controles nativos e sem seek: só
+  // play/pause, mudo e tela cheia. A barra é apenas visual (preenche
+  // com a reprodução; não é clicável nem arrastável).
+  var btnCentral = document.getElementById('btn-central');
+  var btnPlay = document.getElementById('btn-play');
+  var btnMudo = document.getElementById('btn-mudo');
+  var btnFull = document.getElementById('btn-full');
+  var barra2 = document.getElementById('barra2');
+  var tempoEl = document.getElementById('tempo');
+  var playerBox = document.getElementById('player-box');
+  function fmtTempo(s){
+    if(!isFinite(s) || s < 0) s = 0;
+    s = Math.floor(s);
+    return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
+  }
+  function alternarPlay(){
+    if(v.paused || v.ended){ v.play(); } else { v.pause(); }
+  }
+  if(btnCentral) btnCentral.addEventListener('click', alternarPlay);
+  if(btnPlay) btnPlay.addEventListener('click', alternarPlay);
+  v.addEventListener('click', alternarPlay);
+  v.addEventListener('play', function(){
+    if(btnCentral) btnCentral.classList.add('oculto');
+    if(btnPlay) btnPlay.textContent = '❚❚';
+  });
+  v.addEventListener('pause', function(){
+    if(btnCentral) btnCentral.classList.remove('oculto');
+    if(btnPlay) btnPlay.textContent = '▶';
+  });
+  v.addEventListener('ended', function(){
+    if(btnCentral) btnCentral.classList.remove('oculto');
+    if(btnPlay) btnPlay.textContent = '▶';
+  });
+  v.addEventListener('loadedmetadata', function(){
+    if(tempoEl) tempoEl.textContent = '0:00 / ' + fmtTempo(v.duration);
+  });
+  if(btnMudo) btnMudo.addEventListener('click', function(){
+    v.muted = !v.muted;
+    btnMudo.textContent = v.muted ? '🔇' : '🔊';
+  });
+  if(btnFull) btnFull.addEventListener('click', function(){
+    try{
+      if(document.fullscreenElement){ document.exitFullscreen(); }
+      else if(playerBox && playerBox.requestFullscreen){ playerBox.requestFullscreen(); }
+      else if(v.webkitEnterFullscreen){ v.webkitEnterFullscreen(); }
+    }catch(e){}
+  });
+
+  // (g) AUTO-PAUSA AO SAIR — se o visitante trocar de aba ou de janela,
+  // o vídeo pausa na hora; ao voltar, PERMANECE pausado (sem autoplay de
+  // retorno: ele aperta o play de novo). Como o gate usa o currentTime
+  // real, o tempo fora da aba não conta como assistido.
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden && !v.paused) v.pause();
+  });
+  window.addEventListener('blur', function(){
+    if(!v.paused) v.pause();
+  });
 
   // Pixel: clique nos botões de checkout da oferta liberada.
   // ATENÇÃO: o evento oficial de início de checkout é disparado pela
